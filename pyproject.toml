@@ -21,4 +21,4 @@ product = "Tasksloth"
 # flet build packages the whole folder unless told otherwise. .flet/storage
 # holds this computer's database and Drive credentials, which must never
 # end up inside an app someone else installs.
-exclude = [".venv", ".flet", ".git", ".claude", "build", "tests", "__pycache__", "design.md"]
+exclude = [".venv", ".flet", ".git", ".github", ".claude", "build", "tests", "__pycache__", "design.md", "claude-notes.md"]

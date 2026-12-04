@@ -1,0 +1,71 @@
+# Linux build (flet build linux only runs on Linux)
+# Pushing a tag like v0.1.0 also attaches the build to a draft release
+
+name: Linux build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # to create the draft release
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Same Flet as the local Android/Windows builds
+      - name: Install Flet
+        run: pip install "flet==1.0.1" "flet-cli==1.0.1" "httpx>=0.27" "sqlmodel>=0.0.21"
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(python -c "from version import VERSION; print(VERSION)")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $VERSION"
+            exit 1
+          fi
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $(flet --version --json | jq -r '.linux_dependencies | join(" ")')
+
+      # Gitignored, so it comes from a repository secret
+      - name: Add Google client file
+        env:
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "::error::The GOOGLE_CLIENT_SECRET repository secret is missing: Drive sign-in wouldn't work"
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_CLIENT_SECRET" > client_secret.json
+
+      - name: Build
+        run: flet build linux --yes --no-rich-output --build-number ${{ github.run_number }}
+
+      - name: Package
+        run: tar -czf "Tasksloth-${{ steps.version.outputs.version }}-linux-x64.tar.gz" -C build/linux .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tasksloth-${{ steps.version.outputs.version }}-linux-x64
+          path: Tasksloth-${{ steps.version.outputs.version }}-linux-x64.tar.gz
+
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          name: Tasksloth ${{ steps.version.outputs.version }}
+          files: Tasksloth-${{ steps.version.outputs.version }}-linux-x64.tar.gz
