@@ -22,3 +22,8 @@ product = "Tasksloth"
 # holds this computer's database and Drive credentials, which must never
 # end up inside an app someone else installs.
 exclude = [".venv", ".flet", ".git", ".github", ".claude", "build", "tests", "__pycache__", "design.md", "claude-notes.md"]
+
+# Flet 1.0.1 pins jni 1.0.0, which newer versions of these two can't build with
+[tool.flet.flutter.pubspec.dependency_overrides]
+jni_flutter = "1.0.3"
+shared_preferences_android = "2.4.28"
