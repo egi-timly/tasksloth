@@ -1,0 +1,24 @@
+# What `flet build` reads when packaging the app (an APK, for now).
+# Development setup still uses requirements.txt.
+
+[project]
+name = "tasksloth"
+version = "0.1.0"  # also in version.py, which the app shows
+description = "Tasks, projects and progress, synced through your own cloud storage."
+requires-python = ">=3.10"
+# Only what the app needs at run time. flet-desktop and flet-cli are for
+# running on a computer.
+dependencies = [
+    "flet>=1.0,<2.0",
+    "httpx>=0.27",
+    "sqlmodel>=0.0.21",
+]
+
+[tool.flet]
+product = "Tasksloth"
+
+[tool.flet.app]
+# flet build packages the whole folder unless told otherwise. .flet/storage
+# holds this computer's database and Drive credentials, which must never
+# end up inside an app someone else installs.
+exclude = [".venv", ".flet", ".git", ".claude", "build", "tests", "__pycache__", "design.md"]

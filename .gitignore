@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Env files
+.env
+*.env.local
+
+# Google Drive OAuth credentials / client secrets — never commit these
+gdrive_credentials.json
+client_secret*.json
+
+# Flet / build artifacts
+.flet/
+storage/
+
+# Local app data (SQLite db + Drive credentials live here)
+data/
+
+# Local test suite — deliberately not committed. See tests/README.md for
+# what it covers and how to run it.
+tests/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

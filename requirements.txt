@@ -1,0 +1,11 @@
+# `flet` is only the framework. flet-desktop provides the actual desktop
+# window and flet-cli provides the `flet` command. Flet tries to fetch those
+# two on demand at first run, but that self-install is unreliable — pin them
+# so a fresh `pip install -r requirements.txt` gives you a working app.
+# Keep all three on the same version line.
+flet>=1.0,<2.0
+flet-desktop>=1.0,<2.0
+flet-cli>=1.0,<2.0
+
+httpx>=0.27
+sqlmodel>=0.0.21
